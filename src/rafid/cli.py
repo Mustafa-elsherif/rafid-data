@@ -50,6 +50,36 @@ def build(source: Path, lake: Path, workers: int, check_files: bool = True) -> d
     return report
 
 
+def query(lake: Path, sql: str) -> int:
+    """Answer from the lake on a connection that cannot read or write any other file.
+
+    The tables are copied into memory first, then file and network access are
+    switched off and the settings locked, so the query cannot turn them back on.
+    """
+    import duckdb
+
+    sources = {
+        "country_daily": f"read_parquet('{lake}/country_daily.parquet')",
+        "quarantine": f"read_parquet('{lake}/silver/quarantine.parquet')",
+        "places": f"read_parquet('{lake}/silver/rows/**/*.parquet', hive_partitioning = true)",
+    }
+    con = duckdb.connect()
+    for name, source in sources.items():
+        if name == "places" and "places" not in sql.lower():
+            continue  # 4.3 million rows; load them only when asked.
+        con.execute(f"CREATE TABLE {name} AS SELECT * FROM {source}")
+    con.execute("SET enable_external_access = false")
+    con.execute("SET lock_configuration = true")
+    try:
+        result = con.sql(sql)
+        if result is not None:
+            result.show(max_rows=40)
+    except duckdb.Error as exc:
+        print(f"rafid: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="rafid", description=__doc__)
     parser.add_argument("--source", type=Path, default=Path("source/jhu"))
@@ -61,7 +91,12 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--report", type=Path, help="write the report as JSON")
     make.add_argument("--page", type=Path, help="write the data file for the web page")
     make.add_argument("--any-files", action="store_true", help="skip the checksum comparison")
+    ask = commands.add_parser("query", help="run one read-only SQL query on the lake")
+    ask.add_argument("sql")
+    ask.add_argument("--lake", type=Path, default=Path("lake"))
     args = parser.parse_args(argv)
+    if args.action == "query":
+        return query(args.lake, args.sql)
     if args.action == "fetch":
         fetch(args.source)
         return 0
