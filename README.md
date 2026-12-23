@@ -21,7 +21,7 @@ From 2020 to 2023, Johns Hopkins University published a file of COVID-19 numbers
 | Same total as the publisher's series | 98.2% of 220,393 country-days |
 | Rows set aside, each with a reason | 4,095 |
 
-The checks found a file that holds another day's numbers. Read as published, it shows Taiwan, Australia and the United States losing 500,000 cases in one day. The [findings](docs/findings.md) explain this and show how reporting slowed from 2022, when a growing share of countries sent numbers only once or twice a week.
+The checks found a file that holds another day's numbers. Read as published, it shows Taiwan, Australia and the United States losing about 500,000 cases between them in one day. The [findings](docs/findings.md) explain this and show how reporting slowed from 2022, when a growing share of countries sent numbers only once or twice a week.
 
 ## Run it
 

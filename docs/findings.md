@@ -6,17 +6,17 @@ Every number here comes from [`report.json`](report.json), which `rafid build --
 
 The publisher also keeps cumulative time series, built by a separate process. On 220,393 country-days found in both, the lake's total is **identical on 98.2%** of days and within 0.1% on 98.7%.
 
-The rest is not noise. The differing days cluster in five countries (United States 1,096, Germany 756, Netherlands 725, Sweden 183, United Kingdom 158). The publisher's errata file lists 70,000 later corrections, and these were made to the series but not to the daily files. 230 non-zero days of the series have no daily report behind them.
+The rest is not noise. The differing days cluster in five countries (United States 1,096, Germany 756, Netherlands 725, Sweden 183, United Kingdom 158). The publisher's errata file lists about 70,000 later corrections, and these were made to the series but not to the daily files. 230 non-zero days of the series have no daily report behind them.
 
 ## What had to be fixed
 
 | Problem | Rows | What the lake does |
 |---|---|---|
 | Five header layouts, two date styles and changed column names | all 4,287,473 | Mapped by name, every time format parsed |
-| 48 old country names, such as Mainland China and Czech Republic | 1,951 | Mapped to the current name; former territories become provinces |
+| 48 old country names, such as Mainland China and Czech Republic | 1,943 | Mapped to the current name; former territories become provinces |
 | The file for 22 May 2022 holds another day's numbers | 4,016 | Set aside. Without this, Taiwan, Australia and the US seem to lose 500,000 cases in one day |
 | The same place twice in one file | 79 | The larger count is kept |
-| Negative rows that balance a national total | 5 | Kept, since they correct the sum |
+| Negative rows that balance a national total | 7 | Kept, since they correct the sum |
 
 Nothing is deleted. Set-aside rows go to `quarantine.parquet` with their reason.
 
