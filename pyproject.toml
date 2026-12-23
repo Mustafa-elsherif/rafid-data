@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rafid-data"
+version = "0.1.0"
+description = "Turns 1,143 inconsistent pandemic reports into a checked, queryable data lake"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Mustafa ElSherif" }]
+keywords = ["data-engineering", "duckdb", "parquet", "data-quality", "lakehouse", "covid-19"]
+dependencies = ["duckdb>=1.1", "pyarrow>=15"]
+
+[project.optional-dependencies]
+spark = ["pyspark>=3.5"]
+dev = ["pytest>=8", "ruff>=0.6", "matplotlib>=3.8"]
+
+[project.scripts]
+rafid = "rafid.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rafid"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["spark: needs pyspark and Java"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["SIM905", "S608"]  # SQL is built from fixed parts; values are always parameters.
+per-file-ignores = { "tests/*" = ["S101"] }
