@@ -22,6 +22,8 @@ Nothing is deleted. Set-aside rows go to `quarantine.parquet` with their reason.
 
 ## Reporting slowed long before the data stopped
 
+![Two lines cross in 2022: weeks with news on most days fall, weeks with news on one or two days rise](rhythm.png)
+
 | Quarter | Weeks with news on one or two days | Weeks with news on five days or more |
 |---|---|---|
 | 2020 Q1 | 13.8% | 60.9% |
