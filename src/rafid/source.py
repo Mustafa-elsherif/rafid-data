@@ -61,8 +61,8 @@ def fetch(target: Path) -> Path:
             ["fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", COMMIT],
             ["checkout", "-q", "FETCH_HEAD"],
         ):
-            subprocess.run([*git, *step], check=True)  # noqa: S603 - fixed arguments
-    head = subprocess.run(  # noqa: S603
+            subprocess.run([*git, *step], check=True)  # noqa: S603, S607 - fixed arguments
+    head = subprocess.run(  # noqa: S603, S607
         ["git", "-C", str(target), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
     ).stdout.strip()
     if head != COMMIT:
