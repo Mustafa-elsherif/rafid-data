@@ -16,7 +16,7 @@ def test_every_layout_lands_in_one_shape(reports, tmp_path):
         None,
     )
     located = duckdb.sql(f"SELECT count(lat) FROM '{tmp_path}/bronze/*.parquet'").fetchall()[0][0]
-    assert located == 8
+    assert located == 9  # Three layouts carry positions, three rows each.
 
 
 def test_only_changed_reports_are_converted_again(reports, tmp_path):
