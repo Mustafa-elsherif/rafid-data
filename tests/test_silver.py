@@ -34,8 +34,8 @@ def test_every_time_format_is_read(lake):
 
 def test_problems_are_kept_with_their_reason(lake):
     folder, _ = lake
-    quarantined = duckdb.sql(f"SELECT problem, published_country, confirmed_text "
-                             f"FROM '{folder}/quarantine.parquet' ORDER BY 1").fetchall()  # fmt: skip
+    query = "SELECT problem, published_country, confirmed_text FROM '{}' ORDER BY 1"
+    quarantined = duckdb.sql(query.format(folder / "quarantine.parquet")).fetchall()
     assert quarantined == [
         ("count is not a number", "Korea, South", "abc"),
         ("repeated place", "South Korea", "3700"),
