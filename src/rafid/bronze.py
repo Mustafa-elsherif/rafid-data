@@ -80,29 +80,35 @@ def convert(report: Report, target: Path) -> FileResult:
     return FileResult(report.path.name, rows, "|".join(header))
 
 
+def state(folder: Path) -> dict[str, dict]:
+    """What is already converted: checksum, rows and layout by file name."""
+    path = folder / "_state.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def build(reports: list[Report], folder: Path, workers: int = 4) -> dict:
     """Convert new or changed reports only. Returns what was done."""
     folder.mkdir(parents=True, exist_ok=True)
     state_path = folder / "_state.json"
-    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    done_before = state(folder)
     todo = [
         r for r in reports
-        if state.get(r.path.name, {}).get("sha256") != r.sha256
+        if done_before.get(r.path.name, {}).get("sha256") != r.sha256
         or not (folder / f"{r.day.isoformat()}.parquet").exists()
     ]  # fmt: skip
     with ThreadPoolExecutor(workers) as pool:
         done = list(pool.map(lambda r: (r, convert(r, folder / f"{r.day}.parquet")), todo))
     for report, result in done:
-        state[report.path.name] = {"sha256": report.sha256, "rows": result.rows,
+        done_before[report.path.name] = {"sha256": report.sha256, "rows": result.rows,
                                    "layout": result.layout}  # fmt: skip
     current = {r.path.name for r in reports}
-    for name in set(state) - current:  # A report that disappeared upstream.
-        del state[name]
+    for name in set(done_before) - current:  # A report that disappeared upstream.
+        del done_before[name]
     for path in folder.glob("*.parquet"):
         if path.stem not in {r.day.isoformat() for r in reports}:
             path.unlink()
     partial = state_path.with_suffix(".part")
-    partial.write_text(json.dumps(state, indent=1, sort_keys=True))
+    partial.write_text(json.dumps(done_before, indent=1, sort_keys=True))
     os.replace(partial, state_path)
     return {"converted": len(todo), "kept": len(reports) - len(todo),
-            "rows": sum(s["rows"] for s in state.values())}  # fmt: skip
+            "rows": sum(s["rows"] for s in done_before.values())}  # fmt: skip
