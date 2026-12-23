@@ -35,3 +35,29 @@ def test_files_that_are_not_the_pinned_ones_stop_the_build(source, tmp_path):
 def test_missing_reports_say_what_to_do(tmp_path):
     with pytest.raises(SystemExit, match="rafid fetch"):
         main(["--source", str(tmp_path), "build"])
+
+
+@pytest.fixture
+def lake(reports, tmp_path):
+    from rafid import bronze, gold, silver
+
+    bronze.build(reports, tmp_path / "b")
+    silver.build(tmp_path / "b", tmp_path / "lake" / "silver")
+    gold.build(tmp_path / "lake" / "silver", tmp_path / "lake" / "country_daily.parquet")
+    return tmp_path / "lake"
+
+
+def test_query_reads_the_lake(lake, capsys):
+    assert main(["query", "--lake", str(lake), "SELECT count(*) AS n FROM places"]) == 0
+    assert "10" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "sql",
+    ["SELECT * FROM read_csv('/etc/hostname')", "COPY country_daily TO '{out}'",
+     "ATTACH '{out}' AS x", "SET enable_external_access = true", "INSTALL httpfs"],
+)  # fmt: skip
+def test_query_cannot_touch_other_files(lake, tmp_path, sql):
+    out = tmp_path / "leak"
+    assert main(["query", "--lake", str(lake), sql.format(out=out)]) == 1
+    assert not out.exists()
