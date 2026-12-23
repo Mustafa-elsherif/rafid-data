@@ -28,7 +28,8 @@ The checks found a file that holds another day's numbers. Read as published, it 
 ```bash
 git clone https://github.com/Mustafa-elsherif/rafid-data && cd rafid-data
 pip install .
-rafid fetch                                   # about 560 MB, pinned and checked
+rafid fetch                                   # about 560 MB at a pinned commit
+rafid check                                   # every file against its checksum
 rafid build --report docs/report.json --page docs/data.json
 python -m http.server --directory docs 8000   # the dashboard
 ```
