@@ -62,9 +62,9 @@ def fetch(target: Path) -> Path:
             ["checkout", "-q", "FETCH_HEAD"],
         ):
             subprocess.run([*git, *step], check=True)  # noqa: S603, S607 - fixed arguments
-    head = subprocess.run(  # noqa: S603, S607
-        ["git", "-C", str(target), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
-    ).stdout.strip()
+    command = ["git", "-C", str(target), "rev-parse", "HEAD"]
+    done = subprocess.run(command, check=True, capture_output=True, text=True)  # noqa: S603, S607
+    head = done.stdout.strip()
     if head != COMMIT:
         raise RuntimeError(f"{target} holds commit {head}, not the pinned one")
     return target
