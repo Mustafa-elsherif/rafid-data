@@ -1,0 +1,27 @@
+{
+  "cores": 2,
+  "results": [
+    {
+      "copies": 1,
+      "rows": 4283378,
+      "parquet_mb": 11,
+      "duckdb_seconds": 0.09,
+      "spark_seconds": 3.49
+    },
+    {
+      "copies": 5,
+      "rows": 21416890,
+      "parquet_mb": 57,
+      "duckdb_seconds": 0.36,
+      "spark_seconds": 4.41
+    },
+    {
+      "copies": 25,
+      "rows": 107084450,
+      "parquet_mb": 286,
+      "duckdb_seconds": 1.75,
+      "spark_seconds": 16.24
+    }
+  ],
+  "python_peak_mb": 681
+}
