@@ -85,3 +85,39 @@ def test_negative_rows_count_only_where_they_balance_a_total(tmp_path):
     )
     bronze.build(scan(folder), tmp_path / "b")
     assert silver.build(tmp_path / "b", tmp_path / "s") == {"kept": 2, "negative count": 1}
+
+
+def write_days(folder, days, extra=""):
+    """150 places whose counts follow ``days``, one file per day."""
+    folder.mkdir()
+    head = "Province_State,Country_Region,Last_Update,Confirmed,Deaths,Admin2\n"
+    for number, count in enumerate(days, 1):
+        lines = [f"P{i},US,2022-05-0{number} 04:00:00,{count + i},0,\n" for i in range(150)]
+        (folder / f"05-0{number}-2022.csv").write_text(head + "".join(lines) + extra)
+    return scan(folder)
+
+
+def outcomes(tmp_path, days, extra=""):
+    bronze.build(write_days(tmp_path / "days", days, extra), tmp_path / "b")
+    totals = silver.build(tmp_path / "b", tmp_path / "s")
+    found = duckdb.sql(
+        f"SELECT DISTINCT day(report_date) FROM '{tmp_path}/s/quarantine.parquet'"
+        " WHERE problem = 'file holds another day'"
+    ).fetchall()
+    return totals, [d for (d,) in found]
+
+
+@pytest.mark.parametrize("days", [[10, 20, 99, 40, 50], [10, 20, 5, 40, 50]])
+def test_a_file_with_another_days_numbers_is_set_aside(tmp_path, days):
+    assert outcomes(tmp_path, days)[1] == [3]
+
+
+@pytest.mark.parametrize("days", [[10, 20, 30, 40, 50], [50, 60, 20, 30, 40]])
+def test_growth_and_a_lasting_correction_are_left_alone(tmp_path, days):
+    assert outcomes(tmp_path, days)[1] == []
+
+
+def test_balancing_rows_stay_and_other_negatives_do_not(tmp_path):
+    extra = "Unknown,Colombia,2022-05-01 04:00:00,-5,0,\nCauca,Colombia,2022-05-01 04:00:00,-5,0,\n"
+    totals, _ = outcomes(tmp_path, [10], extra)
+    assert totals == {"kept": 151, "negative count": 1}
