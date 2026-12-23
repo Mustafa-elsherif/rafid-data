@@ -1,0 +1,192 @@
+{
+  "files": 1143,
+  "layouts": 5,
+  "rows": 4287473,
+  "outcomes": {
+    "kept": 4283378,
+    "file holds another day": 4016,
+    "repeated place": 79
+  },
+  "country_days": 220393,
+  "validation": {
+    "compared_country_days": 220393,
+    "identical": 0.9821,
+    "within_0.1_percent": 0.9873,
+    "official_nonzero_days_missing_from_lake": 230,
+    "official_nonzero_days": 214113,
+    "most_differing_countries": {
+      "US": 1096,
+      "Germany": 756,
+      "Netherlands": 725,
+      "Sweden": 183,
+      "United Kingdom": 158
+    }
+  },
+  "findings": {
+    "first_day": "2020-01-22",
+    "last_day": "2023-03-09",
+    "countries": 201,
+    "countries_with_10000_cases": 180,
+    "by_year": [
+      {
+        "year": 2020,
+        "country_days": 53555,
+        "share_unchanged": 0.2195,
+        "share_cases_revised_down": 0.0011,
+        "share_catch_up": 0.0005
+      },
+      {
+        "year": 2021,
+        "country_days": 65679,
+        "share_unchanged": 0.1829,
+        "share_cases_revised_down": 0.0007,
+        "share_catch_up": 0.0005
+      },
+      {
+        "year": 2022,
+        "country_days": 65520,
+        "share_unchanged": 0.4031,
+        "share_cases_revised_down": 0.0012,
+        "share_catch_up": 0.0023
+      },
+      {
+        "year": 2023,
+        "country_days": 12240,
+        "share_unchanged": 0.6199,
+        "share_cases_revised_down": 0.0014,
+        "share_catch_up": 0.0034
+      }
+    ],
+    "weekday": [
+      {
+        "weekday": 1,
+        "name": "Monday",
+        "relative_to_even": 0.95
+      },
+      {
+        "weekday": 2,
+        "name": "Tuesday",
+        "relative_to_even": 1.087
+      },
+      {
+        "weekday": 3,
+        "name": "Wednesday",
+        "relative_to_even": 1.116
+      },
+      {
+        "weekday": 4,
+        "name": "Thursday",
+        "relative_to_even": 1.16
+      },
+      {
+        "weekday": 5,
+        "name": "Friday",
+        "relative_to_even": 1.081
+      },
+      {
+        "weekday": 6,
+        "name": "Saturday",
+        "relative_to_even": 0.837
+      },
+      {
+        "weekday": 7,
+        "name": "Sunday",
+        "relative_to_even": 0.769
+      }
+    ],
+    "reporting_rhythm": [
+      {
+        "quarter": "2020-Q1",
+        "share_one_or_two_days": 0.138,
+        "share_five_or_more_days": 0.6094
+      },
+      {
+        "quarter": "2020-Q2",
+        "share_one_or_two_days": 0.0971,
+        "share_five_or_more_days": 0.7246
+      },
+      {
+        "quarter": "2020-Q3",
+        "share_one_or_two_days": 0.0795,
+        "share_five_or_more_days": 0.7906
+      },
+      {
+        "quarter": "2020-Q4",
+        "share_one_or_two_days": 0.086,
+        "share_five_or_more_days": 0.7948
+      },
+      {
+        "quarter": "2021-Q1",
+        "share_one_or_two_days": 0.0736,
+        "share_five_or_more_days": 0.8049
+      },
+      {
+        "quarter": "2021-Q2",
+        "share_one_or_two_days": 0.0688,
+        "share_five_or_more_days": 0.8004
+      },
+      {
+        "quarter": "2021-Q3",
+        "share_one_or_two_days": 0.0628,
+        "share_five_or_more_days": 0.8085
+      },
+      {
+        "quarter": "2021-Q4",
+        "share_one_or_two_days": 0.0855,
+        "share_five_or_more_days": 0.7722
+      },
+      {
+        "quarter": "2022-Q1",
+        "share_one_or_two_days": 0.0966,
+        "share_five_or_more_days": 0.7637
+      },
+      {
+        "quarter": "2022-Q2",
+        "share_one_or_two_days": 0.2491,
+        "share_five_or_more_days": 0.5495
+      },
+      {
+        "quarter": "2022-Q3",
+        "share_one_or_two_days": 0.297,
+        "share_five_or_more_days": 0.4821
+      },
+      {
+        "quarter": "2022-Q4",
+        "share_one_or_two_days": 0.3466,
+        "share_five_or_more_days": 0.3675
+      },
+      {
+        "quarter": "2023-Q1",
+        "share_one_or_two_days": 0.3833,
+        "share_five_or_more_days": 0.3074
+      }
+    ],
+    "largest_downward_revisions": [
+      {
+        "country": "France",
+        "day": "2021-05-20",
+        "new_confirmed": -348840.0
+      },
+      {
+        "country": "Spain",
+        "day": "2021-03-02",
+        "new_confirmed": -74347.0
+      },
+      {
+        "country": "Peru",
+        "day": "2022-12-25",
+        "new_confirmed": -65286.0
+      },
+      {
+        "country": "Kazakhstan",
+        "day": "2021-07-24",
+        "new_confirmed": -59375.0
+      },
+      {
+        "country": "United Kingdom",
+        "day": "2020-07-02",
+        "new_confirmed": -29724.0
+      }
+    ]
+  }
+}
