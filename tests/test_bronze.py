@@ -9,13 +9,13 @@ def test_every_layout_lands_in_one_shape(reports, tmp_path):
     assert summary == {"converted": 5, "kept": 0, "rows": 13}
     relation = duckdb.sql(f"SELECT * FROM '{tmp_path}/bronze/*.parquet' ORDER BY report_date")
     assert relation.columns[:3] == ["report_date", "province", "country"]
-    first = dict(zip(relation.columns, relation.fetchone(), strict=True))
+    first = dict(zip(relation.columns, relation.limit(1).fetchall()[0], strict=True))
     assert (first["country"], first["confirmed"], first["deaths"]) == (
         "Mainland China",
         "444",
         None,
     )
-    located = duckdb.sql(f"SELECT count(lat) FROM '{tmp_path}/bronze/*.parquet'").fetchone()[0]
+    located = duckdb.sql(f"SELECT count(lat) FROM '{tmp_path}/bronze/*.parquet'").fetchall()[0][0]
     assert located == 8
 
 

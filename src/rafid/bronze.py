@@ -74,7 +74,7 @@ def convert(report: Report, target: Path) -> FileResult:
         """,
         [str(report.path)],
     )
-    rows = con.execute("SELECT count(*) FROM read_parquet(?)", [str(partial)]).fetchone()[0]
+    rows = con.execute("SELECT count(*) FROM read_parquet(?)", [str(partial)]).fetchall()[0][0]
     con.close()
     os.replace(partial, target)
     return FileResult(report.path.name, rows, "|".join(header))
