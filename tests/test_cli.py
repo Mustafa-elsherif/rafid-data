@@ -61,3 +61,8 @@ def test_query_cannot_touch_other_files(lake, tmp_path, sql):
     out = tmp_path / "leak"
     assert main(["query", "--lake", str(lake), sql.format(out=out)]) == 1
     assert not out.exists()
+
+
+def test_check_reports_altered_files(source, capsys):
+    assert main(["--source", str(source), "check"]) == 1
+    assert "missing" in capsys.readouterr().out
