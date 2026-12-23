@@ -33,7 +33,16 @@ rafid build --report docs/report.json --page docs/data.json
 python -m http.server --directory docs 8000   # the dashboard
 ```
 
-Query the lake directly:
+Ask the lake a question from the command line. The tables are `country_daily`, `places` and `quarantine`:
+
+```bash
+rafid query "SELECT country, sum(new_confirmed) AS cases FROM country_daily
+             WHERE year(report_date) = 2021 GROUP BY 1 ORDER BY 2 DESC LIMIT 3"
+```
+
+The query runs with file and network access switched off, so it cannot read or write anything outside the lake.
+
+Or from Python:
 
 ```python
 import duckdb

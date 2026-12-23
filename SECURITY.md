@@ -8,6 +8,10 @@ Report a problem privately through **Security → Report a vulnerability** on th
 - The build refuses a report with a column it has never seen, instead of guessing what it means.
 - Values from the files are always passed to DuckDB as parameters or read as data. Folder paths are the only text placed in queries, and they come from the command line of the person running the build.
 
+## Queries
+
+`rafid query` copies the tables into memory, then switches off file and network access and locks the settings before it runs the query. A query cannot read other files, write results to disk, attach a database or install an extension. Tests try each of these.
+
 ## The page
 
 The dashboard reads one JSON file from its own site. A content policy blocks scripts, styles and connections from anywhere else, and every value is inserted as text, never as markup. It has no forms, accounts or tracking.
