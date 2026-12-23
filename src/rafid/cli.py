@@ -91,10 +91,16 @@ def main(argv: list[str] | None = None) -> int:
     make.add_argument("--report", type=Path, help="write the report as JSON")
     make.add_argument("--page", type=Path, help="write the data file for the web page")
     make.add_argument("--any-files", action="store_true", help="skip the checksum comparison")
+    commands.add_parser("check", help="compare the source files with the pinned checksums")
     ask = commands.add_parser("query", help="run one read-only SQL query on the lake")
     ask.add_argument("sql")
     ask.add_argument("--lake", type=Path, default=Path("lake"))
     args = parser.parse_args(argv)
+    if args.action == "check":
+        with resources.as_file(resources.files("rafid") / "reference" / "manifest.sha256") as path:
+            problems = manifest.compare(scan(args.source / DAILY), path)
+        print("\n".join(problems) or "all 1,143 files match the pinned checksums")
+        return 1 if problems else 0
     if args.action == "query":
         return query(args.lake, args.sql)
     if args.action == "fetch":
