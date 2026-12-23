@@ -2,6 +2,7 @@ import duckdb
 import pytest
 
 from rafid import bronze, silver
+from rafid.source import scan
 
 
 @pytest.fixture
@@ -46,3 +47,41 @@ def test_problems_are_kept_with_their_reason(lake):
 def test_partitions_by_year(lake):
     folder, _ = lake
     assert [p.name for p in (folder / "rows").iterdir()] == ["year=2020"]
+
+
+def write_reports(folder, by_day):
+    folder.mkdir(exist_ok=True)
+    for day, offset in by_day.items():
+        lines = ["Province/State,Country/Region,Last Update,Confirmed,Deaths,Recovered"]
+        lines += [f"P{i},Italy,2020-03-01T00:00:00,{100 * offset + i},0,0" for i in range(150)]
+        (folder / f"03-{day:02}-2020.csv").write_text("\n".join(lines), encoding="utf-8")
+    return scan(folder)
+
+
+@pytest.mark.parametrize("wrong", [9, 1])
+def test_a_file_with_another_days_numbers_is_set_aside(tmp_path, wrong):
+    days = {1: 1, 2: 2, 3: 3, 4: wrong, 5: 5, 6: 6}
+    days = {d: o + 1 for d, o in days.items()}
+    bronze.build(write_reports(tmp_path / "r", days), tmp_path / "b")
+    totals = silver.build(tmp_path / "b", tmp_path / "s")
+    assert totals == {"kept": 750, "file holds another day": 150}
+    query = "SELECT DISTINCT day(report_date) FROM {rows} ORDER BY 1"
+    assert rows(tmp_path / "s", query) == [(1,), (2,), (3,), (5,), (6,)]
+
+
+def test_a_lasting_correction_is_not_a_misplaced_file(tmp_path):
+    days = {1: 5, 2: 6, 3: 7, 4: 2, 5: 3, 6: 4}
+    bronze.build(write_reports(tmp_path / "r", days), tmp_path / "b")
+    assert silver.build(tmp_path / "b", tmp_path / "s") == {"kept": 900}
+
+
+def test_negative_rows_count_only_where_they_balance_a_total(tmp_path):
+    folder = tmp_path / "r"
+    folder.mkdir()
+    (folder / "11-02-2020.csv").write_text(
+        "Province_State,Country_Region,Last_Update,Confirmed,Deaths\n"
+        "Unknown,Colombia,2020-11-03 05:00:00,-300,0\nBogota,Colombia,2020-11-03 05:00:00,900,0\n"
+        "Bogota,Peru,2020-11-03 05:00:00,-5,0\n"
+    )
+    bronze.build(scan(folder), tmp_path / "b")
+    assert silver.build(tmp_path / "b", tmp_path / "s") == {"kept": 2, "negative count": 1}
