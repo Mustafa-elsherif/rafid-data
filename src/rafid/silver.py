@@ -17,6 +17,11 @@ from .countries import alias_rows, known
 TIME_FORMATS = ["%m/%d/%Y %H:%M", "%m/%d/%y %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S",
                 "%m/%d/%Y %H:%M:%S", "%m/%d/%Y"]  # fmt: skip
 COUNTS = ("confirmed", "deaths", "recovered", "active")
+# The publisher balances a country's total with a negative row in one of these places.
+BALANCING = (
+    "(province = 'Unknown' OR admin2 IN ('Unassigned', 'Unknown') OR admin2 LIKE 'Out of %')"
+)
+MIN_PLACES = 100  # Too few places say nothing about a whole file.
 
 
 def _setup(con: duckdb.DuckDBPyConnection, bronze: Path) -> None:
@@ -54,10 +59,41 @@ def _problem() -> str:
         WHEN country IS NULL THEN 'no country'
         WHEN country NOT IN (SELECT name FROM countries) THEN 'unknown country'
         WHEN {unreadable} THEN 'count is not a number'
-        WHEN {negative} THEN 'negative count'
+        WHEN ({negative}) AND NOT {BALANCING} THEN 'negative count'
         WHEN {fractional} THEN 'count is not whole'
         WHEN lat NOT BETWEEN -90 AND 90 OR lon NOT BETWEEN -180 AND 180 THEN 'impossible position'
         END"""
+
+
+def misplaced_days(con: duckdb.DuckDBPyConnection) -> list:
+    """Days whose file holds the numbers of another day.
+
+    Totals only grow, apart from a few corrections. When a quarter of all places
+    fall or jump back around one day, while the days on both sides agree with
+    each other, the file in the middle is the wrong one.
+    """
+    return [
+        row[0]
+        for row in con.execute(
+            """
+            WITH places AS (
+                SELECT report_date, country, province, admin2, max(confirmed_value) AS n
+                FROM checked WHERE problem IS NULL GROUP BY ALL
+            ), around AS (
+                SELECT report_date, n, lag(n) OVER w AS before, lead(n) OVER w AS after
+                FROM places
+                WINDOW w AS (PARTITION BY country, province, admin2 ORDER BY report_date)
+            )
+            SELECT report_date FROM around WHERE before IS NOT NULL AND after IS NOT NULL
+            GROUP BY report_date
+            HAVING count(*) >= ?
+               AND greatest(avg((n > after)::INT), avg((before > n)::INT)) >= 0.25
+               AND avg((before > after)::INT) < 0.05
+            ORDER BY report_date
+            """,
+            [MIN_PLACES],
+        ).fetchall()
+    ]
 
 
 def build(bronze: Path, silver: Path) -> dict:
@@ -65,6 +101,10 @@ def build(bronze: Path, silver: Path) -> dict:
     con = duckdb.connect()
     _setup(con, bronze)
     con.execute(f"CREATE TEMP TABLE checked AS SELECT *, {_problem()} AS problem FROM typed")
+    for day in misplaced_days(con):
+        con.execute(
+            "UPDATE checked SET problem = 'file holds another day' WHERE report_date = ?", [day]
+        )
     # The same place twice in one day: keep the row with the larger count.
     con.execute(
         """
