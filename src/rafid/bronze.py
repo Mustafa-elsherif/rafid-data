@@ -112,3 +112,28 @@ def build(reports: list[Report], folder: Path, workers: int = 4) -> dict:
     os.replace(partial, state_path)
     return {"converted": len(todo), "kept": len(reports) - len(todo),
             "rows": sum(s["rows"] for s in done_before.values())}  # fmt: skip
+
+
+def layouts(done: dict[str, dict]) -> list[dict]:
+    """Files and rows for each header layout, in the order the layouts first appeared.
+
+    ``done`` is the bronze state: a layout, a row count and a checksum by file name.
+    """
+    from .source import report_day
+
+    dated = [(day, entry) for name, entry in done.items() if (day := report_day(Path(name)))]
+    found: dict[str, dict] = {}
+    for day, entry in sorted(dated, key=lambda pair: pair[0]):
+        group = found.setdefault(
+            entry["layout"],
+            {
+                "columns": entry["layout"].split("|"),
+                "files": 0,
+                "rows": 0,
+                "first_day": day.isoformat(),
+            },  # fmt: skip
+        )
+        group["files"] += 1
+        group["rows"] += entry["rows"]
+        group["last_day"] = day.isoformat()
+    return list(found.values())

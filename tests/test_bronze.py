@@ -42,3 +42,19 @@ def test_an_unknown_column_stops_the_build(reports, tmp_path):
 
     with pytest.raises(LayoutError, match="Surprise"):
         build(scan(path.parent), tmp_path / "b")
+
+
+def test_layouts_are_counted_in_the_order_they_appeared():
+    from rafid.bronze import layouts
+
+    done = {
+        "03-02-2020.csv": {"layout": "a|b|c", "rows": 5},
+        "01-22-2020.csv": {"layout": "a|b", "rows": 2},
+        "01-23-2020.csv": {"layout": "a|b", "rows": 3},
+        "README.md": {"layout": "x", "rows": 1},
+    }
+    found = layouts(done)
+    assert [g["columns"] for g in found] == [["a", "b"], ["a", "b", "c"]]
+    assert found[0] == {"columns": ["a", "b"], "files": 2, "rows": 5,
+                        "first_day": "2020-01-22", "last_day": "2020-01-23"}  # fmt: skip
+    assert found[1]["first_day"] == found[1]["last_day"] == "2020-03-02"
