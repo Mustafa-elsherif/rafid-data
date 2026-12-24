@@ -8,7 +8,17 @@ Turns 1,143 inconsistent pandemic reports into a checked, queryable data lake.
 
 From 2020 to 2023, Johns Hopkins University published a file of COVID-19 numbers every day. The files changed layout five times and renamed countries, and some hold the wrong day. Rafid reads all 4.3 million rows, fixes what can be fixed, sets aside what cannot with the reason, and checks the result against the publisher's own series.
 
-![The dashboard: key figures, weekly cases for one country and how reporting slowed](docs/screen.png)
+[**Open the dashboard**](https://mustafa-elsherif.github.io/rafid-data/) · [Findings](docs/findings.md) · [Architecture](docs/architecture.md)
+
+![The dashboard opens on the Nile Delta seen from space, with the four key figures along the bottom](docs/images/hero.webp)
+
+*Rafid* (رافد) is Arabic for a tributary, a stream that feeds a larger river. The dashboard is drawn as a survey sheet of the Nile Delta, where many branches meet: each of the five file layouts is a stream as wide as the days it covered, and the streams meet in one channel that loses its bad rows to a quarantine pool.
+
+![Five streams, one per layout, merge into bronze, silver, gold and the check; 4,095 rows leave for quarantine](docs/images/streams.webp)
+
+<p align="center"><img src="docs/images/phone.webp" width="300" alt="On a phone the streams run down the page"></p>
+
+![Weekly cases for Egypt, with weeks that had news on two days or fewer in ochre, and the last 12 weeks as a grid of days](docs/images/country.webp)
 
 ## Results
 
@@ -20,6 +30,7 @@ From 2020 to 2023, Johns Hopkins University published a file of COVID-19 numbers
 | Rerun with no change | 0.4 seconds |
 | Same total as the publisher's series | 98.2% of 220,393 country-days |
 | Rows set aside, each with a reason | 4,095 |
+| Layouts, by days covered | 39, 21, 68, 164 and 851 |
 
 The checks found a file that holds another day's numbers. Read as published, it shows Taiwan, Australia and the United States losing about 500,000 cases between them in one day. The [findings](docs/findings.md) explain this and show how reporting slowed from 2022, when a growing share of countries sent numbers only once or twice a week.
 
@@ -76,5 +87,7 @@ The [architecture notes](docs/architecture.md) cover the design and the DuckDB a
 ## Credits
 
 Data: COVID-19 Data Repository by the Center for Systems Science and Engineering (CSSE) at Johns Hopkins University, [CC BY 4.0](https://github.com/CSSEGISandData/COVID-19). Dong E, Du H, Gardner L. An interactive web-based dashboard to track COVID-19 in real time. *Lancet Infect Dis* 20(5):533-534.
+
+Photograph: the Nile Delta on 17 July 2022, MODIS on NASA's Terra satellite, public domain. Typefaces: IBM Plex, SIL Open Font License. See [CREDITS.md](CREDITS.md).
 
 Code: MIT, Mustafa ElSherif.
