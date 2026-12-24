@@ -3,82 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Rafid data lake</title>
+<title>Rafid · 1,143 pandemic reports, one checked lake</title>
+<meta name="description" content="Three years of daily COVID-19 reports from Johns Hopkins University, in five file layouts, gathered into one checked data lake.">
+<meta name="theme-color" content="#0f2a33">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="room" aria-hidden="true"></div>
-<main class="stage">
-  <nav class="rail glass" aria-label="Sections">
-    <a href="#overview" class="on" aria-label="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></a>
-    <a href="#country" aria-label="Country"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></a>
-    <a href="#rhythm" aria-label="Reporting rhythm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></a>
-    <a href="#pipeline" aria-label="Pipeline"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6M5 11.5v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg></a>
-    <a href="https://github.com/Mustafa-elsherif/rafid-data" aria-label="Source code"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></a>
-  </nav>
+<header class="hero">
+  <div class="hero-text">
+    <p class="mark">Rafid <span lang="ar" dir="rtl">رافد</span></p>
+    <h1>Many streams, one lake.</h1>
+    <p class="lead">For three years Johns Hopkins University published a file of COVID-19 numbers every day. The files changed shape five times, renamed countries and sometimes held the wrong day. Rafid gathers all 1,143 of them into one lake, sets aside what it cannot trust, and checks the rest against the publisher's own series.</p>
+  </div>
+  <dl class="gauges" id="overview">
+    <div><dt>Rows read</dt><dd id="f-rows">4.29M</dd><dd class="sub" id="f-files">from 1,143 files</dd></div>
+    <div><dt>Same as the official series</dt><dd id="f-same">98.2%</dd><dd class="sub">of 220,393 country-days</dd></div>
+    <div><dt>Set aside, with a reason</dt><dd id="f-out">4,095</dd><dd class="sub">rows in quarantine</dd></div>
+    <div><dt>Lake size</dt><dd>19 MB</dd><dd class="sub">from 562 MB of text</dd></div>
+  </dl>
+</header>
 
-  <div class="board">
-    <header class="top glass">
+<main>
+  <section class="channels" id="pipeline" aria-labelledby="ch-title">
+    <div class="head">
+      <h2 id="ch-title">Five streams</h2>
+      <p>Each stream is one file layout, as wide as the days it covered. They meet in the bronze layer, lose what fails the checks to a quarantine pool, and leave as one row per country and day.</p>
+    </div>
+    <svg id="channels" role="img" aria-label="Five file layouts flowing into one table"></svg>
+    <ol class="layouts" id="layouts"></ol>
+  </section>
+
+  <section class="country" id="country" aria-labelledby="c-title">
+    <div class="head row">
       <div>
-        <h1>Rafid <span lang="ar">رافد</span></h1>
-        <p>1,143 daily pandemic reports, five file layouts, one checked data lake.</p>
-      </div>
-      <label class="pick"><span>Country</span>
-        <select id="country"></select>
-      </label>
-    </header>
-
-    <section id="overview" class="figures" aria-label="Key figures">
-      <article class="glass tile"><h2>Source rows</h2><p class="big" id="f-rows">4.29M</p><p class="note" id="f-files">from 1,143 files</p></article>
-      <article class="glass tile"><h2>Same as the official series</h2><p class="big" id="f-same">98.2%</p><p class="note">of 220,393 country-days</p></article>
-      <article class="glass tile"><h2>Set aside, with a reason</h2><p class="big" id="f-out">4,095</p><p class="note">rows in quarantine</p></article>
-      <article class="glass tile"><h2>Lake size</h2><p class="big">19 MB</p><p class="note">from 562 MB of text</p></article>
-    </section>
-
-    <section id="country" class="glass panel chart-panel">
-      <div class="panel-head">
         <h2 id="c-title">Weekly new cases</h2>
         <p class="note" id="c-note"></p>
       </div>
-      <svg id="cases" class="chart" role="img" aria-label="Weekly new cases"></svg>
-    </section>
-
-    <section class="glass panel gauge-panel" aria-label="Days with news">
-      <h2>Days with news, last 12 weeks</h2>
-      <div class="gauge">
-        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="78"/><circle id="g-arc" class="arc" cx="100" cy="100" r="78"/></svg>
-        <div class="gauge-text"><p class="big" id="g-value">–</p><p class="note">days a week</p></div>
-      </div>
+      <label class="pick"><span>Country</span><select id="country-pick"></select></label>
+    </div>
+    <svg id="cases" class="chart" role="img" aria-label="Weekly new cases"></svg>
+    <p class="key"><i class="k-bar"></i> Cases in the week <i class="k-quiet"></i> News on two days or fewer <i class="k-peak"></i> Highest week</p>
+    <div class="recent">
+      <h3>Days with news in the last 12 weeks</h3>
+      <div id="weeks" class="weeks" role="img"></div>
       <p class="note" id="g-note"></p>
-    </section>
+    </div>
+  </section>
 
-    <section id="rhythm" class="glass panel rhythm-panel">
-      <h2>Countries that reported only once or twice a week</h2>
-      <div id="rhythm-bars" class="bars"></div>
-      <p class="note">Share of full weeks with news on one or two days, 180 countries with at least 10,000 cases.</p>
-    </section>
-
-    <section class="glass panel weekday-panel">
-      <h2>Cases by weekday</h2>
+  <section class="pair">
+    <div id="rhythm">
+      <h2>Fewer reports, later</h2>
+      <p class="note">Share of full weeks with news on only one or two days, 180 countries with at least 10,000 cases.</p>
+      <div id="rhythm-bars" class="columns"></div>
+    </div>
+    <div>
+      <h2>The weekend dip</h2>
+      <p class="note">Cases reported on each weekday. 1.00 is an even share.</p>
       <div id="weekday" class="weekday"></div>
-      <p class="note">1.0 means an even share. Weekends report less.</p>
-    </section>
-
-    <section id="pipeline" class="glass panel pipe-panel">
-      <h2>Pipeline</h2>
-      <ol class="pipe">
-        <li><b>Bronze</b><span>One Parquet file per report, five layouts mapped by name</span><em>38 s, then 0.4 s for an unchanged rerun</em></li>
-        <li><b>Silver</b><span>Types, current country names, repeats and broken rows set aside</span><em>8 s</em></li>
-        <li><b>Gold</b><span>One row per country and day, with change and reporting flags</span><em>0.3 s</em></li>
-        <li><b>Check</b><span>Compared with the publisher's own time series</span><em>98.2% identical</em></li>
-      </ol>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
-<footer class="credit">Data: COVID-19 Data Repository by the Center for Systems Science and Engineering (CSSE) at Johns Hopkins University, CC BY 4.0. Built by Mustafa ElSherif.</footer>
+
+<footer>
+  <p>Data: <a href="https://github.com/CSSEGISandData/COVID-19">COVID-19 Data Repository</a> by the Center for Systems Science and Engineering at Johns Hopkins University, CC BY 4.0. Photograph: the Nile Delta on 17 July 2022, MODIS on NASA's Terra satellite, public domain. Type: IBM Plex, SIL Open Font License.</p>
+  <p>Built by <a href="https://github.com/Mustafa-elsherif">Mustafa ElSherif</a> · <a href="https://github.com/Mustafa-elsherif/rafid-data">Code and findings</a></p>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>
