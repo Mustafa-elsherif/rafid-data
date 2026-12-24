@@ -39,7 +39,8 @@ def build(source: Path, lake: Path, workers: int, check_files: bool = True) -> d
     series = source / SERIES / "time_series_covid19_confirmed_global.csv"
     report = {
         "files": len(reports),
-        "layouts": len({s["layout"] for s in bronze.state(lake / "bronze").values()}),
+        "layouts": len(channels := bronze.layouts(bronze.state(lake / "bronze"))),
+        "channels": channels,
         "rows": converted["rows"],
         "outcomes": outcomes,
         "country_days": rows,
