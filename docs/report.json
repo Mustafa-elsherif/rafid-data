@@ -1,6 +1,102 @@
 {
   "files": 1143,
   "layouts": 5,
+  "channels": [
+    {
+      "columns": [
+        "Province/State",
+        "Country/Region",
+        "Last Update",
+        "Confirmed",
+        "Deaths",
+        "Recovered"
+      ],
+      "files": 39,
+      "rows": 4242,
+      "first_day": "2020-01-22",
+      "last_day": "2020-02-29"
+    },
+    {
+      "columns": [
+        "Province/State",
+        "Country/Region",
+        "Last Update",
+        "Confirmed",
+        "Deaths",
+        "Recovered",
+        "Latitude",
+        "Longitude"
+      ],
+      "files": 21,
+      "rows": 5555,
+      "first_day": "2020-03-01",
+      "last_day": "2020-03-21"
+    },
+    {
+      "columns": [
+        "FIPS",
+        "Admin2",
+        "Province_State",
+        "Country_Region",
+        "Last_Update",
+        "Lat",
+        "Long_",
+        "Confirmed",
+        "Deaths",
+        "Recovered",
+        "Active",
+        "Combined_Key"
+      ],
+      "files": 68,
+      "rows": 217486,
+      "first_day": "2020-03-22",
+      "last_day": "2020-05-28"
+    },
+    {
+      "columns": [
+        "FIPS",
+        "Admin2",
+        "Province_State",
+        "Country_Region",
+        "Last_Update",
+        "Lat",
+        "Long_",
+        "Confirmed",
+        "Deaths",
+        "Recovered",
+        "Active",
+        "Combined_Key",
+        "Incidence_Rate",
+        "Case-Fatality_Ratio"
+      ],
+      "files": 164,
+      "rows": 643463,
+      "first_day": "2020-05-29",
+      "last_day": "2020-11-08"
+    },
+    {
+      "columns": [
+        "FIPS",
+        "Admin2",
+        "Province_State",
+        "Country_Region",
+        "Last_Update",
+        "Lat",
+        "Long_",
+        "Confirmed",
+        "Deaths",
+        "Recovered",
+        "Active",
+        "Combined_Key",
+        "Incident_Rate",
+        "Case_Fatality_Ratio"
+      ],
+      "files": 851,
+      "rows": 3416727,
+      "first_day": "2020-11-09",
+      "last_day": "2023-03-09"
+    }
+  ],
   "rows": 4287473,
   "outcomes": {
     "kept": 4283378,
