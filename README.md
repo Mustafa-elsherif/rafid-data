@@ -22,6 +22,8 @@ From 2020 to 2023, Johns Hopkins University published a file of COVID-19 numbers
 
 ## Results
 
+![Days that each layout covered. The file changed shape four times without notice.](docs/diagrams/results.webp)
+
 | | |
 |---|---|
 | Source | 1,143 files, 562 MB, 5 layouts |
@@ -69,6 +71,8 @@ duckdb.sql("""
 For larger data, `pip install ".[spark]"` adds a PySpark job that computes the same totals.
 
 ## How it works
+
+![How it works. 1,143 reports: Pinned, with a checksum for each. Bronze: Five layouts become one shape. Silver: Typed and named, by year (4,095 rows set aside, each with its reason). Gold: One row for each country and day. Check: 98.2% agree with the publisher’s own series.](docs/diagrams/how-it-works.webp)
 
 | Layer | What it holds | File |
 |---|---|---|
